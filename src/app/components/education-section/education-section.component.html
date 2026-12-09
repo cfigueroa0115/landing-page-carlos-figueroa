@@ -1,78 +1,66 @@
 <section
   id="education"
-  class="section education-section"
+  class="section education"
   appInView
-  [threshold]="0.15"
+  [threshold]="0.1"
   (inView)="onVisibilityChange($event)"
   [class.is-visible]="isVisible()"
   aria-labelledby="education-heading"
 >
-  <app-section-background variant="education" [height]="900"></app-section-background>
-
   <div class="container">
-    <div class="education-header">
-      <span class="section-eyebrow">FORMACIÓN Y CERTIFICACIONES</span>
-      <h2 id="education-heading" class="section-title">Base académica sólida y aprendizaje continuo</h2>
+    <div class="section-head reveal">
+      <span class="eyebrow">Formación y academia</span>
+      <h2 id="education-heading" class="section-heading">Aprendizaje continuo y vocación docente</h2>
+      <p class="section-lead">
+        Integro la experiencia corporativa con la formación aplicada en operaciones, proyectos, finanzas, productividad, transformación digital e innovación.
+      </p>
     </div>
 
-    <!-- Education Path -->
-    <div class="education-path">
-      <div class="education-path__line" aria-hidden="true"></div>
-      @for (item of educationEntries; track item.degree; let i = $index) {
-        <article class="education-card" [class.education-card--active]="item.status === 'en curso'">
-          <div class="education-card__node" aria-hidden="true">
-            <span class="education-card__node-dot" [class.education-card__node-dot--pulse]="item.status === 'en curso'"></span>
-          </div>
-          <div class="education-card__content">
-            <div class="education-card__header">
-              <h3 class="education-card__degree">{{ item.degree }}</h3>
-              @if (item.status === 'en curso') {
-                <span class="education-card__badge">En curso</span>
-              }
-            </div>
-            <p class="education-card__institution">{{ item.institution }}</p>
-            <span class="education-card__period">{{ item.yearRange }}</span>
-          </div>
+    <div class="degrees" role="list">
+      @for (d of degrees; track d.title; let i = $index) {
+        <article class="degree reveal" role="listitem" [style.--i]="i">
+          <span class="degree__level">{{ d.level }}</span>
+          <h3 class="degree__title">{{ d.title }}</h3>
+          <p class="degree__inst">{{ d.institution }}</p>
+          <span class="degree__period">{{ d.period }}</span>
+          @if (d.note) {
+            <p class="degree__note">{{ d.note }}</p>
+          }
         </article>
       }
     </div>
 
-    <!-- Certifications Bento Grid -->
-    <h3 class="certifications-title">Certificaciones y programas</h3>
-    <div class="certifications-bento">
-      @for (group of certificationGroups; track group.category; let i = $index) {
-        <article class="cert-card" [class.cert-card--large]="group.items.length >= 3">
-          <div class="cert-card__header">
-            <div class="cert-card__icon">
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                @for (path of getIconPaths(group.iconPaths); track path) {
-                  <path [attr.d]="path"/>
-                }
-              </svg>
-            </div>
-            <div class="cert-card__meta">
-              <h4 class="cert-card__category">{{ group.category }}</h4>
-              <span class="cert-card__count">{{ group.items.length }} {{ group.items.length === 1 ? 'programa' : 'programas' }}</span>
-            </div>
-          </div>
-          <div class="cert-card__list">
-            @for (cert of group.items; track cert.title) {
-              <div class="cert-card__item">
-                <svg class="cert-card__check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
-                </svg>
-                <span class="cert-card__item-title">{{ cert.title }}</span>
-                @if (cert.institution) {
-                  <span class="cert-card__item-separator" aria-hidden="true">·</span>
-                  <span class="cert-card__item-inst">{{ cert.institution }}</span>
-                }
-                <span class="cert-card__item-separator" aria-hidden="true">·</span>
-                <span class="cert-card__item-year">{{ cert.year }}</span>
+    <div class="duo">
+      <div class="panel reveal" style="--i: 2">
+        <h3 class="panel__title">Certificaciones y formación ejecutiva</h3>
+        <ul class="certs">
+          @for (c of certs; track c.year + c.issuer) {
+            <li>
+              <span class="certs__year">{{ c.year }}</span>
+              <div>
+                <p>{{ c.text }}</p>
+                <small>{{ c.issuer }}</small>
               </div>
-            }
-          </div>
-        </article>
-      }
+            </li>
+          }
+        </ul>
+      </div>
+
+      <div class="panel panel--dark reveal" style="--i: 3">
+        <h3 class="panel__title">Experiencia académica universitaria</h3>
+        <p class="panel__text">
+          Profesor de Ingeniería Industrial, orientado al desarrollo del talento, el pensamiento estratégico y la toma de decisiones empresariales.
+        </p>
+        <ul class="teach">
+          @for (t of teaching; track t.institution) {
+            <li>
+              <strong>{{ t.institution }}</strong>
+              <span>{{ t.role }}</span>
+              <em>{{ t.period }}</em>
+            </li>
+          }
+        </ul>
+      </div>
     </div>
   </div>
 </section>

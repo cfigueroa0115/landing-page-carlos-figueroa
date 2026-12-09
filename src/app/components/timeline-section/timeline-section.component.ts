@@ -1,332 +1,322 @@
-import {
-  Component,
-  signal,
-  inject,
-  AfterViewInit,
-  OnDestroy,
-  ElementRef,
-  PLATFORM_ID,
-  ViewChild,
-  QueryList,
-  ViewChildren,
-} from '@angular/core';
+import { Component, inject, signal, computed, NgZone, OnDestroy, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { ThemeService } from '../../services/theme.service';
 import { IntersectionObserverDirective } from '../../directives/intersection-observer.directive';
 import { AnalyticsService } from '../../services/analytics.service';
-import { ExecutiveTimelineEntry } from '../../models/timeline-entry.interface';
 
-interface ConsultancyEntry {
+interface Role {
+  id: string;
   company: string;
-  client: string;
-  year: number;
-  role: string;
-  problem: string;
-  solution: string;
-  result: string;
-  technologies: string[];
+  client?: string;
+  period: string;
+  title: string;
+  summary: string;
+  highlights: string[];
+  kpiValue: string;
+  kpiLabel: string;
+  awards?: string[];
 }
 
+interface PastRole {
+  company: string;
+  period: string;
+  title: string;
+}
+
+interface Consulting {
+  id: string;
+  company: string;
+  client: string;
+  year: string;
+  title: string;
+  value: number;
+  metricLabel: string;
+  description: string;
+  tags: string[];
+}
+
+const AUTOPLAY_MS = 7000;
 @Component({
   standalone: true,
   selector: 'app-timeline-section',
+  imports: [IntersectionObserverDirective],
   templateUrl: './timeline-section.component.html',
   styleUrls: ['./timeline-section.component.scss'],
-  imports: [IntersectionObserverDirective],
 })
-export class TimelineSectionComponent implements AfterViewInit, OnDestroy {
+export class TimelineSectionComponent implements OnDestroy {
   private readonly analytics = inject(AnalyticsService);
+  private readonly ngZone = inject(NgZone);
   private readonly platformId = inject(PLATFORM_ID);
-  private readonly elRef = inject(ElementRef);
+  private readonly theme = inject(ThemeService);
+  readonly isVisible = signal<boolean>(false);
+  readonly consultingVisible = signal<boolean>(false);
+  readonly consultingId = signal<string>('defensoria');
+  readonly shown = signal<number>(0);
+  readonly cycle = signal<number>(0);
 
-  isVisible = signal<boolean>(false);
-  expandedNodes = signal<Set<number>>(new Set());
-  activeNodes = signal<Set<number>>(new Set());
-  lineProgress = signal<number>(0);
-  pathNodesRevealed = signal<Set<number>>(new Set());
+  private timer: ReturnType<typeof setInterval> | null = null;
+  private rafId: number | null = null;
+  private inView = false;
+  readonly selectedId = signal<string>('bolivar');
 
-  private cardObservers: IntersectionObserver[] = [];
-  private scrollHandler: (() => void) | null = null;
-  private pathObserver: IntersectionObserver | null = null;
-  private animatedOnce = false;
-  private prefersReducedMotion = false;
-
-  readonly timelineEntries: ExecutiveTimelineEntry[] = [
+  readonly roles: Role[] = [
     {
-      company: 'Compañía de Seguros Bolívar S.A.',
-      position: 'Product Owner Senior · Builder Strategist',
-      startYear: 2023,
-      endYear: 2026,
-      stage: 'Producto, IA y modernización',
-      stageColor: 'product-ia',
-      mainResult: 'Mejora máxima en eficiencia operativa',
-      mainMetric: '95%',
-      description: 'Modernización del core documental y desarrollo de soluciones digitales, articulando negocio, tecnología, operaciones y proveedores.',
-      tags: ['IA aplicada', 'AWS', 'Producto digital'],
-      iconPath: 'M12 4.5a2.5 2.5 0 0 0-4.96-.46 2.5 2.5 0 0 0-1.98 3 2.5 2.5 0 0 0 1.32 4.24 3 3 0 0 0 .34 5.58 2.5 2.5 0 0 0 2.96 3.08A2.5 2.5 0 0 0 12 19.5a2.5 2.5 0 0 0 2.32.46 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0 1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 12 4.5|M15 9l-6 6|M9 9l6 6',
-      isFeatured: true,
-      accordion: {
-        challenge: 'Core documental legacy con procesos manuales, baja trazabilidad y tiempos de respuesta elevados en una aseguradora de gran escala.',
-        leadership: 'Liderazgo del producto digital end-to-end, articulando equipos de negocio, tecnología, operaciones y proveedores bajo marcos ágiles. Desarrollo de soluciones con IA aplicada y arquitectura cloud.',
-        impact: 'Modernización de la gestión documental alcanzando 95% de eficiencia. Facturación electrónica con 80% de reducción de tiempos. Ganador Hackathon Kiro AWS.',
-        technologies: ['IA Generativa', 'AWS', 'Product Management', 'Scrum', 'Kanban', 'Angular', 'Python', 'Arquitectura Cloud'],
-      },
+      id: 'dixmasoft',
+      company: 'Dixmasoft Technology',
+      client: 'Cliente: Seguros Alfa',
+      period: 'Sep 2026 – Actualidad',
+      title: 'Profesional Especializado de Negocio y Funcional · Canales digitales',
+      summary: 'Lidero la evolución estratégica de la oferta digital en el sector asegurador, con foco en experiencia del cliente, competitividad y rentabilidad.',
+      highlights: [
+        'Defino la visión de producto, las hojas de ruta y la priorización de iniciativas por viabilidad económica e impacto estratégico.',
+        'Identifico oportunidades de crecimiento en productos digitales, bancaseguros y modelos affinity.',
+        'Coordino negocio, tecnología, arquitectura, UX y proveedores con indicadores de desempeño y gestión de riesgos.',
+      ],
+      kpiValue: 'COP 100 M',
+      kpiLabel: 'margen de contribución incremental',
     },
     {
+      id: 'bolivar',
+      company: 'Compañía de Seguros Bolívar',
+      period: '2023 – 2026',
+      title: 'Product Owner Senior · Builder Strategist',
+      summary: 'Lideré la transformación empresarial, la modernización de sistemas críticos y la evolución de productos digitales.',
+      highlights: [
+        'Modernicé el sistema corporativo de gestión documental: 95% de mejora en eficiencia operativa.',
+        'Implementé facturación electrónica y autogestión comercial: 80% menos tiempo de procesamiento.',
+        'Impulsé IA aplicada al negocio, automatización inteligente y gestión de portafolios por rentabilidad y escalabilidad.',
+      ],
+      kpiValue: 'COP 610 M',
+      kpiLabel: 'en beneficios económicos anuales',
+      awards: ['Ganador iniciativa Duplicados Cero', 'Ganador Hackathon Kiro AWS'],
+    },
+    {
+      id: 'beneficiar',
       company: 'Beneficiar Entidad Cooperativa',
-      position: 'Director de Organización y Métodos',
-      startYear: 2019,
-      endYear: 2023,
-      stage: 'Transformación digital y SmartOps',
-      stageColor: 'smartops',
-      mainResult: 'Incremento en eficiencia operativa',
-      mainMetric: '90%',
-      description: 'Diseño e implementación de un modelo de operaciones inteligentes y automatización de procesos core.',
-      tags: ['SmartOps', 'BPMS', 'Python'],
-      iconPath: 'M9 2v6|M15 2v6|M12 17v5|M5 8h14|M5 12h14|M8 17h.01|M12 17h.01|M16 17h.01',
-      isFeatured: false,
-      accordion: {
-        challenge: 'Operaciones manuales y descentralizadas en una cooperativa con múltiples líneas de servicio y alta carga transaccional.',
-        leadership: 'Diseño del modelo SmartOps integrando automatización con BPMS, analítica predictiva y gobierno de procesos. Dirección del equipo de transformación digital.',
-        impact: '90% de eficiencia global operativa. Implementación exitosa de BPMS corporativo y automatización con Python para operaciones críticas.',
-        technologies: ['BPMS', 'Python', 'SmartOps', 'Bizagi', 'Analítica', 'Gestión del Cambio', 'RPA'],
-      },
+      period: '2019 – 2023',
+      title: 'Director de Organización y Métodos',
+      summary: 'Dirigí la transformación del modelo operativo con reporte directo a Gerencia General, sobre procesos, proyectos y tecnología.',
+      highlights: [
+        'Diseñé el modelo de operaciones inteligentes SmartOps: 90% de incremento en eficiencia operativa.',
+        'Dirigí portafolios estratégicos de transformación, priorizando inversiones y modernización de servicios financieros.',
+        'Impulsé el gobierno de procesos y la gestión del desempeño alineados con los objetivos del negocio.',
+      ],
+      kpiValue: 'COP 218 M',
+      kpiLabel: 'en beneficios económicos anuales',
     },
     {
+      id: 'outsourcing',
       company: 'Outsourcing S.A.',
-      position: 'Jefe de Mejoramiento Continuo',
-      startYear: 2017,
-      endYear: 2019,
-      stage: 'Automatización y agilidad',
-      stageColor: 'automation',
-      mainResult: 'Eficiencia operativa transversal',
-      mainMetric: '85%',
-      description: 'Implementación de un ecosistema de automatización mediante BPM, Oracle SOA y modelos analíticos de capacidad.',
-      tags: ['BPM', 'Oracle SOA', 'Analítica'],
-      iconPath: 'M3 3v18h18|M8 17V9|M12 17V5|M16 17v-3|M20 17v-7',
-      isFeatured: false,
-      accordion: {
-        challenge: 'Procesos transversales no estandarizados con altos niveles de reproceso y tiempos muertos en operaciones BPO.',
-        leadership: 'Implementación de un ecosistema de automatización con Oracle SOA Suite 12C y modelos analíticos de capacidad. Gestión de la mejora continua organizacional.',
-        impact: '85% de automatización en procesos transversales. 86% de crecimiento operativo. Estandarización completa del ciclo de mejora continua.',
-        technologies: ['Oracle SOA Suite 12C', 'BPM', 'Analítica de Capacidad', 'Lean Six Sigma', 'Mejora Continua'],
-      },
+      period: '2017 – 2019',
+      title: 'Jefe de Mejoramiento Continuo',
+      summary: 'Lideré el mejoramiento continuo, la automatización empresarial y la planeación de capacidad del modelo de servicios.',
+      highlights: [
+        'Automaticé procesos críticos: 85% de incremento en eficiencia operacional transversal.',
+        'Gestioné un crecimiento del 86% en solicitudes de servicio con modelos de planeación de capacidad.',
+        'Logré 100% de cumplimiento en gestión y cierre de proyectos, con 92,6% de calidad en soluciones entregadas.',
+      ],
+      kpiValue: 'COP 180 M',
+      kpiLabel: 'en beneficios económicos anuales',
     },
     {
-      company: 'Indra–Tecnocom',
-      position: 'Jefe de Proyectos TI',
-      startYear: 2013,
-      endYear: 2016,
-      stage: 'Productos digitales y fintech',
-      stageColor: 'projects',
-      mainResult: 'En indicadores de experiencia y satisfacción',
-      mainMetric: '98%',
-      description: 'Dirección de soluciones fintech, originación de crédito web, integración PSE y pagarés desmaterializados.',
-      tags: ['Fintech', 'Producto', 'PSE'],
-      iconPath: 'M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z|M22 17.65l-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65|M22 12.65l-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65',
-      isFeatured: false,
-      accordion: {
-        challenge: 'Portafolio fintech con múltiples productos digitales en etapa de construcción y necesidad de integración con ecosistemas bancarios (PSE, pagarés).',
-        leadership: 'Dirección de proyectos TI para soluciones fintech: originación de crédito web, integración PSE, pagarés desmaterializados. Gestión del portafolio tecnológico.',
-        impact: '98% en indicadores de satisfacción del cliente. Lanzamiento exitoso de plataforma de crédito web y pagarés digitales.',
-        technologies: ['Fintech', 'PSE', 'Crédito Web', 'Pagarés Digitales', 'Gestión de Portafolio', 'Java', 'SOA'],
-      },
-    },
-    {
-      company: 'DB-System / INVIMA',
-      position: 'Consultor BPM–PMO',
-      startYear: 2013,
-      endYear: 2013,
-      stage: 'BPM y automatización de procesos',
-      stageColor: 'bpm',
-      mainResult: 'Éxito en implementación',
-      mainMetric: '88,5%',
-      description: 'Definición e implementación de procesos automatizados mediante Oracle BPM/SOA.',
-      tags: ['BPM', 'Oracle SOA', 'PMO'],
-      iconPath: 'M5 22h14|M5 2h14|M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22|M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2',
-      isFeatured: false,
-      accordion: {
-        challenge: 'Procesos regulatorios complejos en INVIMA sin automatización, con alta carga documental y necesidad de trazabilidad.',
-        leadership: 'Definición e implementación de procesos automatizados con Oracle BPM/SOA JDeveloper 11g/12c. Gestión de la oficina de proyectos (PMO).',
-        impact: '88,5% de tasa de éxito en proyectos de implementación BPM. Automatización de procesos regulatorios críticos.',
-        technologies: ['Oracle BPM', 'Oracle SOA', 'JDeveloper 11g/12c', 'PMO', 'Procesos Regulatorios'],
-      },
+      id: 'indra',
+      company: 'Indra - Tecnocom',
+      period: '2013 – 2016',
+      title: 'Jefe de Proyectos TI · Innovación financiera',
+      summary: 'Dirigí proyectos de innovación financiera y desarrollo de productos digitales con equipos multidisciplinarios.',
+      highlights: [
+        'Lideré soluciones fintech: originación de crédito, pagos electrónicos y pagarés desmaterializados, con 98% de satisfacción.',
+        'Alcancé 97,6% de calidad en entregables y 98,3% de eficiencia en gestión, despliegue y cierre.',
+        'Logré 94% de adopción corporativa de las soluciones digitales.',
+      ],
+      kpiValue: 'COP 360 M',
+      kpiLabel: 'por proyecto (célula de seis meses)',
     },
   ];
 
-  readonly consultancies: ConsultancyEntry[] = [
+  readonly selected = computed(() => this.roles.find((r) => r.id === this.selectedId()) ?? this.roles[0]);
+
+  readonly pastRoles: PastRole[] = [
+    { company: 'Prodecar Ltda.', period: '2006 – 2010', title: 'Coordinador de Procesos' },
+    { company: 'Círculo de Viajes Universal', period: '2010 – 2012', title: 'Profesional de Organización y Métodos' },
+    { company: 'CAFAM', period: '2012 – 2013', title: 'Coordinador de Procesos y Operaciones' },
+    { company: 'DB-System', period: '2013', title: 'Consultor BPM - PMO' },
+  ];
+
+  readonly consulting: Consulting[] = [
     {
-      company: 'Management and Quality SAS',
+      id: 'defensoria',
+      company: 'Management and Quality',
       client: 'Defensoría del Pueblo',
-      year: 2023,
-      role: 'Consultor en Transformación Digital',
-      problem: 'Procesos manuales en servicios al ciudadano con baja eficiencia y trazabilidad limitada.',
-      solution: 'Rediseño de procesos con enfoque BPM y digitalización de trámites mediante BPMS Bizagi.',
-      result: '40% de mejora operativa en servicios al ciudadano',
-      technologies: ['BPMS', 'Bizagi', 'BPM', 'Transformación Digital'],
+      year: '2023',
+      title: 'Consultor de procesos',
+      value: 40,
+      metricLabel: 'Mejora en eficacia operativa',
+      description: 'Rediseño de procesos, análisis de brechas y hoja de ruta para modernizar los servicios al ciudadano.',
+      tags: ['Rediseño de procesos', 'Análisis de brechas', 'Servicio al ciudadano'],
     },
     {
-      company: 'Consultoría Estratégica Integral',
-      client: 'MINTIC',
-      year: 2021,
-      role: 'Consultor en Arquitectura Empresarial',
-      problem: 'Procesos sin estándar y desarticulación entre áreas misionales y tecnología.',
-      solution: 'Diseño de arquitectura empresarial y optimización de procesos con BPMN 2.0.',
-      result: '35% de mejora en eficiencia de procesos',
-      technologies: ['BPMN 2.0', 'Bizagi', 'Arquitectura Empresarial'],
+      id: 'mintic',
+      company: 'CEINTE',
+      client: 'Ministerio TIC · Fondo Único TIC',
+      year: '2021',
+      title: 'Especialista en rediseño de procesos',
+      value: 35,
+      metricLabel: 'Incremento en eficiencia del área tecnológica',
+      description: 'Optimización de procesos mediante arquitectura empresarial, interoperabilidad y gestión por procesos.',
+      tags: ['Arquitectura empresarial', 'Interoperabilidad', 'Gestión por procesos'],
+    },
+    {
+      id: 'invima',
+      company: 'Profesional independiente',
+      client: 'INVIMA',
+      year: '2014 – 2016',
+      title: 'Consultor especializado',
+      value: 88.5,
+      metricLabel: 'Tasa de éxito en procesos automatizados',
+      description: 'Reingeniería de procesos organizacionales, automatización y coordinación técnica.',
+      tags: ['Reingeniería', 'Automatización', 'Coordinación técnica'],
     },
   ];
 
-  readonly evolutionPath = [
-    { label: 'Procesos', icon: 'M5 22h14|M5 2h14|M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22|M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2' },
-    { label: 'Tecnología', icon: 'M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z|M22 17.65l-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65|M22 12.65l-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65' },
-    { label: 'Automatización', icon: 'M3 3v18h18|M8 17V9|M12 17V5|M16 17v-3|M20 17v-7' },
-    { label: 'SmartOps', icon: 'M9 2v6|M15 2v6|M12 17v5|M5 8h14|M5 12h14|M8 17h.01|M12 17h.01|M16 17h.01' },
-    { label: 'Producto e IA', icon: 'M12 4.5a2.5 2.5 0 0 0-4.96-.46 2.5 2.5 0 0 0-1.98 3 2.5 2.5 0 0 0 1.32 4.24 3 3 0 0 0 .34 5.58 2.5 2.5 0 0 0 2.96 3.08A2.5 2.5 0 0 0 12 19.5a2.5 2.5 0 0 0 2.32.46 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0 1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 12 4.5' },
-  ];
+  readonly currentConsulting = computed(
+    () => this.consulting.find((c) => c.id === this.consultingId()) ?? this.consulting[0],
+  );
 
-  ngAfterViewInit(): void {
-    if (!isPlatformBrowser(this.platformId)) return;
+  readonly shownText = computed(() =>
+    this.shown().toLocaleString('es-CO', { maximumFractionDigits: 1, minimumFractionDigits: 0 }),
+  );
 
-    this.prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (this.prefersReducedMotion) {
-      // Show everything immediately
-      const allNodes = new Set<number>();
-      const allPathNodes = new Set<number>();
-      this.timelineEntries.forEach((_, i) => allNodes.add(i));
-      this.evolutionPath.forEach((_, i) => allPathNodes.add(i));
-      this.activeNodes.set(allNodes);
-      this.pathNodesRevealed.set(allPathNodes);
-      this.lineProgress.set(100);
-      return;
-    }
-
-    this.setupScrollAnimation();
-    this.setupCardObservers();
-    this.setupPathAnimation();
-  }
-
-  ngOnDestroy(): void {
-    this.cardObservers.forEach(obs => obs.disconnect());
-    if (this.scrollHandler) {
-      window.removeEventListener('scroll', this.scrollHandler);
-    }
-    if (this.pathObserver) {
-      this.pathObserver.disconnect();
-    }
-  }
-
-  private setupScrollAnimation(): void {
-    this.scrollHandler = () => {
-      const section = this.elRef.nativeElement.querySelector('.executive-timeline');
-      if (!section) return;
-
-      const rect = section.getBoundingClientRect();
-      const windowHeight = window.innerHeight;
-      const sectionTop = rect.top;
-      const sectionHeight = rect.height;
-
-      if (sectionTop < windowHeight && rect.bottom > 0) {
-        const scrolled = windowHeight - sectionTop;
-        const progress = Math.min(Math.max((scrolled / (sectionHeight + windowHeight * 0.3)) * 100, 0), 100);
-        this.lineProgress.set(progress);
-      }
-    };
-    window.addEventListener('scroll', this.scrollHandler, { passive: true });
-  }
-
-  private setupCardObservers(): void {
-    setTimeout(() => {
-      const cards = this.elRef.nativeElement.querySelectorAll('.exec-card');
-      cards.forEach((card: Element, index: number) => {
-        const observer = new IntersectionObserver(
-          (entries) => {
-            entries.forEach(entry => {
-              if (entry.isIntersecting) {
-                const current = new Set(this.activeNodes());
-                current.add(index);
-                this.activeNodes.set(current);
-                observer.unobserve(entry.target); // animate once
-              }
-            });
-          },
-          { threshold: 0.2 }
-        );
-        observer.observe(card);
-        this.cardObservers.push(observer);
-      });
-    }, 100);
-  }
-
-  private setupPathAnimation(): void {
-    setTimeout(() => {
-      const pathContainer = this.elRef.nativeElement.querySelector('.evolution-path');
-      if (!pathContainer) return;
-
-      this.pathObserver = new IntersectionObserver(
-        (entries) => {
-          entries.forEach(entry => {
-            if (entry.isIntersecting) {
-              this.revealPathNodes();
-              this.pathObserver?.unobserve(entry.target);
-            }
-          });
-        },
-        { threshold: 0.3 }
-      );
-      this.pathObserver.observe(pathContainer);
-    }, 100);
-  }
-
-  private revealPathNodes(): void {
-    this.evolutionPath.forEach((_, i) => {
-      setTimeout(() => {
-        const current = new Set(this.pathNodesRevealed());
-        current.add(i);
-        this.pathNodesRevealed.set(current);
-      }, i * 300);
-    });
-  }
-
-  onSectionVisibilityChange(visible: boolean): void {
-    if (visible) {
+  readonly cycleKey = computed(() => [this.cycle()]);
+  onVisibilityChange(visible: boolean): void {
+    if (visible && !this.isVisible()) {
       this.isVisible.set(true);
       this.analytics.trackSectionView('timeline');
     }
   }
 
-  toggleNode(index: number): void {
-    const current = this.expandedNodes();
-    if (current.has(index)) {
-      this.expandedNodes.set(new Set());
+  select(id: string): void {
+    if (id === this.selectedId()) return;
+    this.selectedId.set(id);
+    this.analytics.trackClick('timeline_' + id);
+  }
+
+  onTabKeydown(event: KeyboardEvent, index: number): void {
+    const last = this.roles.length - 1;
+    let next = -1;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = index === last ? 0 : index + 1;
+    else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = index === 0 ? last : index - 1;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = last;
+    if (next < 0) return;
+
+    event.preventDefault();
+    this.select(this.roles[next].id);
+    const tabs = (event.currentTarget as HTMLElement).parentElement?.querySelectorAll<HTMLElement>('[role="tab"]');
+    tabs?.[next]?.focus();
+  }
+
+  // ---- Consultoría: selector dinámico con rotación automática ----
+  onConsultingVisible(visible: boolean): void {
+    this.inView = visible;
+    if (visible) {
+      if (!this.consultingVisible()) {
+        this.consultingVisible.set(true);
+        this.analytics.trackSectionView('consulting');
+        this.animateTo(this.currentConsulting().value);
+      }
+      this.startAutoplay();
     } else {
-      this.expandedNodes.set(new Set([index]));
+      this.stopAutoplay();
     }
   }
 
-  isNodeExpanded(index: number): boolean {
-    return this.expandedNodes().has(index);
-  }
-
-  isNodeActive(index: number): boolean {
-    return this.activeNodes().has(index);
-  }
-
-  isPathNodeRevealed(index: number): boolean {
-    return this.pathNodesRevealed().has(index);
-  }
-
-  getDateRange(entry: ExecutiveTimelineEntry): string {
-    if (entry.endYear === null) {
-      return `${entry.startYear} – Presente`;
+  selectConsulting(id: string, manual = true): void {
+    if (id === this.consultingId()) return;
+    this.consultingId.set(id);
+    this.cycle.update((n) => n + 1);
+    this.animateTo(this.currentConsulting().value);
+    if (manual) {
+      this.analytics.trackClick('consulting_' + id);
+      this.startAutoplay();
     }
-    if (entry.startYear === entry.endYear) {
-      return `${entry.startYear}`;
-    }
-    return `${entry.startYear} – ${entry.endYear}`;
   }
 
-  getIconPaths(pathString: string): string[] {
-    return pathString.split('|');
+  onConsultingKeydown(event: KeyboardEvent, index: number): void {
+    const last = this.consulting.length - 1;
+    let next = -1;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = index === last ? 0 : index + 1;
+    else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = index === 0 ? last : index - 1;
+    if (next < 0) return;
+    event.preventDefault();
+    this.selectConsulting(this.consulting[next].id);
+    const tabs = (event.currentTarget as HTMLElement).parentElement?.querySelectorAll<HTMLElement>('[role="tab"]');
+    tabs?.[next]?.focus();
+  }
+
+  pauseAutoplay(): void {
+    this.stopAutoplay();
+  }
+
+  resumeAutoplay(): void {
+    if (this.inView) {
+      this.cycle.update((n) => n + 1);
+      this.startAutoplay();
+    }
+  }
+
+  private get canAutoplay(): boolean {
+    return isPlatformBrowser(this.platformId) && !this.theme.prefersReducedMotion();
+  }
+
+  private startAutoplay(): void {
+    this.stopAutoplay();
+    if (!this.canAutoplay) return;
+    this.ngZone.runOutsideAngular(() => {
+      this.timer = setInterval(() => {
+        this.ngZone.run(() => {
+          const i = this.consulting.findIndex((c) => c.id === this.consultingId());
+          this.selectConsulting(this.consulting[(i + 1) % this.consulting.length].id, false);
+        });
+      }, AUTOPLAY_MS);
+    });
+  }
+
+  private stopAutoplay(): void {
+    if (this.timer !== null) {
+      clearInterval(this.timer);
+      this.timer = null;
+    }
+  }
+
+  private animateTo(target: number): void {
+    if (this.rafId !== null && isPlatformBrowser(this.platformId)) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+    if (!isPlatformBrowser(this.platformId) || this.theme.prefersReducedMotion()) {
+      this.shown.set(target);
+      return;
+    }
+    const from = this.shown();
+    const start = performance.now();
+    const duration = 900;
+    const step = (now: number): void => {
+      const p = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      this.shown.set(Math.round((from + (target - from) * eased) * 10) / 10);
+      if (p < 1) {
+        this.rafId = requestAnimationFrame(step);
+      } else {
+        this.shown.set(target);
+        this.rafId = null;
+      }
+    };
+    this.rafId = requestAnimationFrame(step);
+  }
+
+  ngOnDestroy(): void {
+    this.stopAutoplay();
+    if (this.rafId !== null) cancelAnimationFrame(this.rafId);
   }
 }

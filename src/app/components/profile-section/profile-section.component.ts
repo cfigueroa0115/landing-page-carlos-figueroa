@@ -1,50 +1,66 @@
-import { Component, signal, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { IntersectionObserverDirective } from '../../directives/intersection-observer.directive';
 import { AnalyticsService } from '../../services/analytics.service';
-import { SectionBackgroundComponent } from '../section-background/section-background.component';
 
-interface Pillar {
-  icon: string;
+interface Competency {
   title: string;
-  description: string;
+  text: string;
+  icon: string;
 }
 
 @Component({
   standalone: true,
   selector: 'app-profile-section',
+  imports: [IntersectionObserverDirective],
   templateUrl: './profile-section.component.html',
   styleUrls: ['./profile-section.component.scss'],
-  imports: [IntersectionObserverDirective, SectionBackgroundComponent],
 })
 export class ProfileSectionComponent {
   private readonly analytics = inject(AnalyticsService);
-  isVisible = signal<boolean>(false);
+  readonly isVisible = signal<boolean>(false);
 
-  readonly pillars: Pillar[] = [
+  readonly credentials = [
+    'Ingeniero Industrial',
+    'Esp. Gerencia Financiera',
+    'Mg. Alta Dirección',
+    'Doctorando en Administración',
+  ];
+
+  readonly competencies: Competency[] = [
     {
-      icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
-      title: 'Estrategia y transformación',
-      description: 'Diseño y ejecución de iniciativas de transformación, modernización tecnológica, gobierno y evolución de modelos operativos alineados con la estrategia empresarial.',
+      title: 'Dirección estratégica',
+      text: 'Planeación estratégica, gestión del desempeño, KPI y decisiones basadas en datos.',
+      icon: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M16.2 7.8l-2 6.3-6.4 2.1 2-6.3z',
     },
     {
-      icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg>',
-      title: 'IA y automatización inteligente',
-      description: 'Aplicación de inteligencia artificial, BPM, BPMS, analítica y automatización para optimizar procesos, reducir tiempos y habilitar operaciones escalables.',
+      title: 'Gestión financiera',
+      text: 'Presupuesto, control de costos, evaluación de inversiones y análisis de rentabilidad.',
+      icon: 'M3 3v18h18 M7 14l4-4 4 3 5-6',
     },
     {
-      icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>',
-      title: 'Producto y portafolios',
-      description: 'Gestión de productos digitales, priorización estratégica, articulación de stakeholders y dirección de portafolios orientados a generación de valor.',
+      title: 'Excelencia operacional',
+      text: 'Gestión por procesos (BPM), Lean Six Sigma, productividad y mejora continua.',
+      icon: 'M21 12a9 9 0 1 1-3-6.7 M21 3v6h-6',
     },
     {
-      icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>',
-      title: 'Operaciones y excelencia',
-      description: 'Rediseño de procesos, mejora continua, modelos SmartOps, gestión de capacidad y fortalecimiento de la productividad y la experiencia del cliente.',
+      title: 'Innovación y transformación',
+      text: 'Transformación digital, inteligencia artificial y automatización inteligente.',
+      icon: 'M9 18h6 M10 22h4 M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z',
+    },
+    {
+      title: 'Negocios y portafolios',
+      text: 'Dirección de proyectos, PMO, productos digitales y oportunidades de negocio.',
+      icon: 'M3 7h18v13H3z M8 7V4h8v3 M3 13h18',
+    },
+    {
+      title: 'Gobierno y articulación',
+      text: 'Gobernanza, gestión del cambio, stakeholders y alineación estratégica.',
+      icon: 'M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2 M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M21 21v-2a4 4 0 0 0-3-3.9 M16 3.1a4 4 0 0 1 0 7.8',
     },
   ];
 
   onVisibilityChange(visible: boolean): void {
-    if (visible) {
+    if (visible && !this.isVisible()) {
       this.isVisible.set(true);
       this.analytics.trackSectionView('profile');
     }

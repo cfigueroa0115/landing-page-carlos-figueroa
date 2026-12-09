@@ -183,6 +183,97 @@ textarea:focus-visible,
 }
 
 // =============================================================================
+// Shared section header + scroll reveal (used by all content sections)
+// =============================================================================
+.section-head {
+  max-width: 760px;
+  margin-bottom: $space-7;
+
+  &--center {
+    margin-inline: auto;
+    text-align: center;
+  }
+}
+
+.eyebrow {
+  display: inline-block;
+  font-family: $font-body;
+  font-size: 0.8125rem;
+  font-weight: $font-weight-heading;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: $color-blue-600;
+  margin-bottom: $space-3;
+
+  &--light {
+    color: $color-cyan-500;
+  }
+}
+
+.section-heading {
+  font-family: $font-heading;
+  font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+  font-weight: $font-weight-heading;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: $color-text-primary;
+  text-wrap: balance;
+
+  &--light {
+    color: #FFFFFF;
+  }
+}
+
+.section-lead {
+  margin-top: $space-4;
+  font-size: clamp(1rem, 1.6vw, 1.125rem);
+  line-height: 1.7;
+  color: $color-text-secondary;
+
+  &--light {
+    color: rgba(255, 255, 255, 0.7);
+  }
+}
+
+// Body copy is justified across the site. Words are never split (no hyphenation).
+main p,
+main li {
+  text-align: justify;
+  text-justify: inter-word;
+  -webkit-hyphens: none;
+  hyphens: none;
+  overflow-wrap: normal;
+  word-break: normal;
+  text-wrap: pretty;
+}
+
+// Form UI and dialogs keep natural alignment
+.modal-overlay p,
+.modal-overlay li {
+  text-align: left;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 600ms $anim-easing, transform 600ms $anim-easing;
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+
+.is-visible .reveal,
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+// =============================================================================
 // Skip Link
 // =============================================================================
 .skip-link {

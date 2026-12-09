@@ -3,11 +3,12 @@ import { isPlatformBrowser } from '@angular/common';
 import { ScrollService } from '../../services/scroll.service';
 import { AnalyticsService } from '../../services/analytics.service';
 import { HeroBgComponent } from '../hero-bg/hero-bg.component';
+import { CountUpDirective } from '../../directives/count-up.directive';
 
 @Component({
   standalone: true,
   selector: 'app-hero-section',
-  imports: [HeroBgComponent],
+  imports: [HeroBgComponent, CountUpDirective],
   templateUrl: './hero-section.component.html',
   styleUrls: ['./hero-section.component.scss'],
 })

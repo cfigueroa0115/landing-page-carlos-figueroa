@@ -1,44 +1,23 @@
-<section id="hero" class="hero" aria-label="Sección principal">
+<section id="hero" class="hero" aria-label="Presentación">
   <app-hero-bg></app-hero-bg>
 
   <div class="hero__container">
-    <!-- Content Column -->
     <div class="hero__content">
-      <span class="hero__eyebrow">CARLOS ALBERTO FIGUEROA MARTÍNEZ</span>
+      <span class="hero__eyebrow">Estrategia · Transformación · Excelencia operacional</span>
 
       <h1 class="hero__title">
-        Transformo estrategia, procesos y tecnología en resultados medibles.
+        Convierto la estrategia en <span class="hero__title-accent">resultados medibles</span>.
       </h1>
 
-      <p class="hero__descriptor">
-        Líder en Transformación Empresarial · IA Aplicada · Excelencia Operativa
-      </p>
-
       <p class="hero__text">
-        Más de 18 años liderando modernización tecnológica, automatización inteligente, gestión de producto y evolución de modelos operativos en organizaciones de alta complejidad.
+        Soy Carlos Alberto Figueroa Martínez, ingeniero industrial, magíster en Alta Dirección y doctorando en Administración de Empresas. Dirijo transformación empresarial, innovación y automatización inteligente con más de 18 años de trayectoria.
       </p>
 
-      <p class="hero__value-prop">
-        Conecto las necesidades del negocio con soluciones viables, escalables y sostenibles.
-      </p>
-
-      <!-- CTA Buttons -->
       <div class="hero__ctas">
-        <button
-          type="button"
-          class="hero__btn hero__btn--primary"
-          (click)="scrollToTimeline()"
-          aria-label="Conocer mi trayectoria profesional"
-        >
-          Conocer mi trayectoria
+        <button type="button" class="hero__btn hero__btn--primary" (click)="scrollToTimeline()">
+          Ver trayectoria
         </button>
-
-        <button
-          type="button"
-          class="hero__btn hero__btn--secondary"
-          (click)="downloadCV()"
-          aria-label="Descargar currículum en formato PDF"
-        >
+        <button type="button" class="hero__btn hero__btn--secondary" (click)="downloadCV()">
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
             <polyline points="7 10 12 15 17 10"/>
@@ -46,46 +25,84 @@
           </svg>
           Descargar CV
         </button>
-
-        <a class="hero__btn hero__btn--tertiary" href="#contact" (click)="$event.preventDefault(); scrollToContact()">
-          Conversemos →
+        <a class="hero__btn hero__btn--link" href="#contact" (click)="$event.preventDefault(); scrollToContact()">
+          Conversemos <span aria-hidden="true">→</span>
         </a>
       </div>
 
-      <!-- Availability tag -->
       <p class="hero__availability">
-        <span class="hero__availability-dot"></span>
-        Disponible para oportunidades directivas, consultoría y colaboración académica
+        <span class="hero__availability-dot" aria-hidden="true"></span>
+        Abierto a posiciones directivas, consultoría y colaboración académica
       </p>
 
-      <!-- Download Error Message -->
       @if (downloadError()) {
         <p class="hero__error" role="alert">{{ downloadError() }}</p>
       }
     </div>
 
-    <!-- Photo Column -->
-    <div class="hero__photo-wrapper">
-      <div class="hero__photo-frame">
-        <img
-          class="hero__photo"
-          src="assets/images/profile-photo.webp"
-          alt="Carlos Alberto Figueroa Martínez, líder en transformación empresarial e inteligencia artificial aplicada"
-          loading="eager"
-          width="400"
-          height="480"
-        >
-      </div>
-      <!-- Badges container -->
-      <div class="hero__badges-mobile">
-        <div class="hero__badge hero__badge--top" [attr.aria-label]="'18+ años liderando transformación'">
-          <span class="hero__badge-value" aria-hidden="true">18+</span>
-          <span class="hero__badge-label" aria-hidden="true">años liderando transformación</span>
-        </div>
-        <div class="hero__badge hero__badge--bottom">
-          <span class="hero__badge-label">Estrategia · Procesos · Tecnología</span>
+    <div class="hero__visual">
+      <ul class="hero__facts" aria-label="Datos destacados">
+        <li class="hero__fact">
+          <strong>Mgtr. Alta Dirección</strong>
+          <span>Doctorando en Administración</span>
+        </li>
+        <li class="hero__fact">
+          <strong>Bogotá D.C.</strong>
+          <span>Colombia</span>
+        </li>
+      </ul>
+
+      <div class="hero__card">
+        <div class="hero__photo-frame">
+          <img
+            class="hero__photo"
+            src="assets/images/profile-photo.webp"
+            srcset="assets/images/profile-photo-sm.webp 480w, assets/images/profile-photo.webp 960w"
+            sizes="(max-width: 600px) 80vw, 460px"
+            alt="Carlos Alberto Figueroa Martínez, ejecutivo de estrategia y transformación empresarial"
+            width="960"
+            height="1200"
+            fetchpriority="high"
+          >
         </div>
       </div>
     </div>
   </div>
-</section>
+  <ul class="hero__kpis" aria-label="Cifras destacadas">
+    <li class="hero__kpi" style="--i: 0">
+      <span class="hero__kpi-top">
+        <span class="hero__kpi-icon" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg>
+        </span>
+        <span class="hero__kpi-value"><span appCountUp [targetValue]="18" [duration]="1400" suffix="+">18+</span></span>
+      </span>
+      <span class="hero__kpi-label">años liderando transformación</span>
+    </li>
+    <li class="hero__kpi" style="--i: 1">
+      <span class="hero__kpi-top">
+        <span class="hero__kpi-icon" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>
+        </span>
+        <span class="hero__kpi-value"><span appCountUp [targetValue]="95" [duration]="1600" suffix="%">95%</span></span>
+      </span>
+      <span class="hero__kpi-label">mejora máxima en eficiencia operativa</span>
+    </li>
+    <li class="hero__kpi" style="--i: 2">
+      <span class="hero__kpi-top">
+        <span class="hero__kpi-icon" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M21 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg>
+        </span>
+        <span class="hero__kpi-value"><span appCountUp [targetValue]="67" [duration]="1600">67</span></span>
+      </span>
+      <span class="hero__kpi-label">personas lideradas (25 directos, 42 transversales)</span>
+    </li>
+    <li class="hero__kpi" style="--i: 3">
+      <span class="hero__kpi-top">
+        <span class="hero__kpi-icon" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.2a2.6 2 0 0 0-2.5-1.2c-1.4 0-2.5.8-2.5 2s1.1 1.6 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2a2.6 2 0 0 1-2.5-1.2"/><path d="M12 6v2M12 16v2"/></svg>
+        </span>
+        <span class="hero__kpi-value"><span class="hero__kpi-cur">COP</span> <span appCountUp [targetValue]="610" [duration]="1800" suffix="M">610M</span></span>
+      </span>
+      <span class="hero__kpi-label">en beneficios económicos anuales</span>
+    </li>
+  </ul></section>

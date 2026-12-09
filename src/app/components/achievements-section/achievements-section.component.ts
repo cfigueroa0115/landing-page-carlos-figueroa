@@ -1,68 +1,75 @@
-import { Component, signal, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { IntersectionObserverDirective } from '../../directives/intersection-observer.directive';
 import { CountUpDirective } from '../../directives/count-up.directive';
 import { AnalyticsService } from '../../services/analytics.service';
-import { SectionBackgroundComponent } from '../section-background/section-background.component';
 
-interface AchievementItem {
-  percentage: number;
+interface Metric {
+  value: number;
   title: string;
   description: string;
+  company: string;
+}
+
+interface Benefit {
+  amount: string;
+  label: string;
   company: string;
 }
 
 @Component({
   standalone: true,
   selector: 'app-achievements-section',
-  imports: [IntersectionObserverDirective, CountUpDirective, SectionBackgroundComponent],
+  imports: [IntersectionObserverDirective, CountUpDirective],
   templateUrl: './achievements-section.component.html',
   styleUrls: ['./achievements-section.component.scss'],
 })
 export class AchievementsSectionComponent {
   private readonly analytics = inject(AnalyticsService);
-  isVisible = signal<boolean>(false);
+  readonly isVisible = signal<boolean>(false);
 
-  readonly achievements: AchievementItem[] = [
+  readonly metrics: Metric[] = [
     {
-      percentage: 95,
-      title: 'Modernización tecnológica',
-      description: 'Modernización del sistema core de gestión documental mediante la migración de IBM FileNet hacia arquitecturas con AWS, Oracle, Angular y Java.',
-      company: 'Seguros Bolívar',
-    },
-    {
-      percentage: 80,
-      title: 'Reducción de tiempos',
-      description: 'Implementación de facturación electrónica y portal transaccional de autogestión para intermediarios.',
-      company: 'Seguros Bolívar',
-    },
-    {
-      percentage: 90,
+      value: 95,
       title: 'Eficiencia operativa',
-      description: 'Diseño e implementación de un modelo SmartOps para automatización integral de procesos core.',
-      company: 'Beneficiar Entidad Cooperativa',
+      description: 'Modernización del sistema de gestión documental.',
+      company: 'Seguros Bolívar',
     },
     {
-      percentage: 85,
-      title: 'Automatización transversal',
-      description: 'Implementación de BPM y Oracle SOA Suite 12C para optimizar procesos y habilitar crecimiento operacional.',
+      value: 90,
+      title: 'Eficiencia operacional',
+      description: 'Modelo de operaciones inteligentes SmartOps.',
+      company: 'Beneficiar',
+    },
+    {
+      value: 85,
+      title: 'Eficiencia transversal',
+      description: 'Automatización estratégica de procesos críticos.',
       company: 'Outsourcing S.A.',
     },
     {
-      percentage: 98,
-      title: 'Experiencia y satisfacción',
-      description: 'Desarrollo de soluciones fintech, integración PSE, originación de crédito web y pagarés desmaterializados.',
-      company: 'Indra–Tecnocom',
+      value: 80,
+      title: 'Reducción de tiempos',
+      description: 'Facturación electrónica y autogestión comercial.',
+      company: 'Seguros Bolívar',
     },
     {
-      percentage: 40,
-      title: 'Mejora en eficacia operativa',
-      description: 'Optimización de procesos y servicios digitales para una entidad del sector público mediante BPMS y Bizagi.',
-      company: 'Defensoría del Pueblo',
+      value: 98,
+      title: 'Satisfacción de usuarios',
+      description: 'Soluciones financieras digitales (fintech).',
+      company: 'Indra - Tecnocom',
     },
   ];
 
+  readonly benefits: Benefit[] = [
+    { amount: 'COP 610 M', label: 'anuales', company: 'Seguros Bolívar' },
+    { amount: 'COP 360 M', label: 'por proyecto', company: 'Indra - Tecnocom' },
+    { amount: 'COP 218 M', label: 'anuales', company: 'Beneficiar' },
+    { amount: 'COP 180 M', label: 'anuales', company: 'Outsourcing S.A.' },
+    { amount: 'COP 100 M', label: 'margen incremental', company: 'Dixmasoft · Seguros Alfa' },
+  ];
+
   onVisibilityChange(visible: boolean): void {
-    if (visible) {
+    if (visible && !this.isVisible()) {
       this.isVisible.set(true);
       this.analytics.trackSectionView('achievements');
     }

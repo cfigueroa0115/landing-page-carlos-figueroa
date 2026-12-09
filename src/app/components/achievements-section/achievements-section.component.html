@@ -1,35 +1,56 @@
 <section
   id="achievements"
-  class="section achievements-section"
+  class="section achievements"
   appInView
-  [threshold]="0.15"
+  [threshold]="0.1"
   (inView)="onVisibilityChange($event)"
   [class.is-visible]="isVisible()"
   aria-labelledby="achievements-heading"
 >
-  <app-section-background variant="data-flow" [height]="700"></app-section-background>
-
   <div class="container">
-    <div class="achievements-header">
-      <span class="section-eyebrow">RESULTADOS MEDIBLES</span>
-      <h2 id="achievements-heading" class="section-title">Transformación respaldada por impacto</h2>
+    <div class="section-head reveal">
+      <span class="eyebrow eyebrow--light">Resultados e impacto</span>
+      <h2 id="achievements-heading" class="section-heading section-heading--light">
+        Transformación respaldada por cifras
+      </h2>
+      <p class="section-lead section-lead--light">
+        Mejoras operativas y beneficios económicos verificables en cada organización que he liderado.
+      </p>
     </div>
 
-    <div class="bento-grid" role="list" aria-label="Logros profesionales">
-      @for (achievement of achievements; track achievement.title; let i = $index) {
-        <article
-          class="bento-card"
-          [class.bento-card--large]="i === 0"
-          role="listitem"
-          [style.--card-index]="i"
-          [attr.aria-label]="achievement.percentage + '% — ' + achievement.title + ' en ' + achievement.company"
-        >
-          <span class="bento-card__percentage" appCountUp [targetValue]="achievement.percentage" [duration]="1500" [threshold]="0.3" suffix="%">0%</span>
-          <h3 class="bento-card__title">{{ achievement.title }}</h3>
-          <p class="bento-card__description">{{ achievement.description }}</p>
-          <span class="bento-card__company">{{ achievement.company }}</span>
+    <div class="metrics" role="list" aria-label="Resultados de gestión">
+      @for (m of metrics; track m.title + m.company; let i = $index) {
+        <article class="metric reveal" role="listitem" [style.--i]="i" [style.--p]="m.value / 100">
+          <div class="metric__ring">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle class="metric__track" cx="50" cy="50" r="44" />
+              <circle class="metric__bar" cx="50" cy="50" r="44" />
+            </svg>
+            <span class="metric__value">
+              <span appCountUp [targetValue]="m.value" [duration]="1500" [threshold]="0.3" suffix="%">0%</span>
+            </span>
+          </div>
+          <h3 class="metric__title">{{ m.title }}</h3>
+          <p class="metric__text">{{ m.description }}</p>
+          <span class="metric__company">{{ m.company }}</span>
         </article>
       }
+    </div>
+
+    <div class="value reveal" style="--i: 3">
+      <div class="value__lead">
+        <h3 class="value__title">Valor económico generado</h3>
+        <p class="value__sub">Optimización de recursos, capacidad operacional y reducción de costos.</p>
+      </div>
+      <ul class="value__list">
+        @for (b of benefits; track b.company) {
+          <li class="value__item">
+            <strong>{{ b.amount }}</strong>
+            <span>{{ b.label }}</span>
+            <em>{{ b.company }}</em>
+          </li>
+        }
+      </ul>
     </div>
   </div>
 </section>
