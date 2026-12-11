@@ -9,14 +9,14 @@
 >
   <div class="container">
     <div class="section-head reveal">
-      <span class="eyebrow">Trayectoria directiva</span>
-      <h2 id="timeline-heading" class="section-heading">Más de 18 años transformando organizaciones</h2>
-      <p class="section-lead">Selecciona una organización para ver el alcance y los resultados de mi gestión.</p>
+      <span class="eyebrow">{{ c().eyebrow }}</span>
+      <h2 id="timeline-heading" class="section-heading">{{ c().heading }}</h2>
+      <p class="section-lead">{{ c().lead }}</p>
     </div>
 
     <div class="stage reveal" style="--i: 1">
-      <div class="stage__tabs" role="tablist" aria-label="Experiencia profesional" aria-orientation="vertical">
-        @for (r of roles; track r.id; let i = $index) {
+      <div class="stage__tabs" role="tablist" [attr.aria-label]="c().tabsLabel" aria-orientation="vertical">
+        @for (r of roles(); track r.id; let i = $index) {
           <button
             type="button"
             role="tab"
@@ -54,14 +54,14 @@
         <p class="panel__summary">{{ role.summary }}</p>
 
         <ul class="panel__list">
-          @for (h of role.highlights; track h) {
+          @for (h of role.highlights; track $index) {
             <li>{{ h }}</li>
           }
         </ul>
 
-        @if (role.awards) {
-          <ul class="panel__awards" aria-label="Reconocimientos">
-            @for (a of role.awards; track a) {
+        @if (role.awards.length) {
+          <ul class="panel__awards" [attr.aria-label]="c().awardsLabel">
+            @for (a of role.awards; track $index) {
               <li>
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.5 13.5 17 22l-5-3-5 3 1.5-8.5"/></svg>
                 {{ a }}
@@ -78,9 +78,9 @@
     </div>
 
     <div class="rail reveal" style="--i: 2">
-      <h3 class="rail__title">Trayectoria previa en procesos y operaciones</h3>
+      <h3 class="rail__title">{{ c().pastTitle }}</h3>
       <ol class="rail__list">
-        @for (p of pastRoles; track p.company; let i = $index) {
+        @for (p of c().pastRoles; track p.company; let i = $index) {
           <li class="rail__item" [style.--i]="i">
             <span class="rail__dot" aria-hidden="true"></span>
             <span class="rail__period">{{ p.period }}</span>
@@ -107,13 +107,9 @@
 
   <div class="container consulting__inner">
     <div class="section-head reveal">
-      <span class="eyebrow eyebrow--light">Consultoría estratégica</span>
-      <h2 id="consulting-heading" class="section-heading section-heading--light">
-        Proyectos que cambiaron la forma de operar
-      </h2>
-      <p class="section-lead section-lead--light">
-        Intervenciones en entidades públicas con rediseño de procesos, arquitectura empresarial y automatización.
-      </p>
+      <span class="eyebrow eyebrow--light">{{ c().consultingEyebrow }}</span>
+      <h2 id="consulting-heading" class="section-heading section-heading--light">{{ c().consultingHeading }}</h2>
+      <p class="section-lead section-lead--light">{{ c().consultingLead }}</p>
     </div>
 
     <div
@@ -124,28 +120,28 @@
       (focusin)="pauseAutoplay()"
       (focusout)="resumeAutoplay()"
     >
-      <div class="cons__tabs" role="tablist" aria-label="Proyectos de consultoría" aria-orientation="vertical">
-        @for (c of consulting; track c.id; let i = $index) {
+      <div class="cons__tabs" role="tablist" [attr.aria-label]="c().consultingTabsLabel" aria-orientation="vertical">
+        @for (k of consulting(); track k.id; let i = $index) {
           <button
             type="button"
             role="tab"
             class="ctab"
-            [class.ctab--active]="consultingId() === c.id"
-            [id]="'ctab-' + c.id"
-            [attr.aria-selected]="consultingId() === c.id"
-            [attr.aria-controls]="'cpanel-' + c.id"
-            [attr.tabindex]="consultingId() === c.id ? 0 : -1"
-            (click)="selectConsulting(c.id)"
+            [class.ctab--active]="consultingId() === k.id"
+            [id]="'ctab-' + k.id"
+            [attr.aria-selected]="consultingId() === k.id"
+            [attr.aria-controls]="'cpanel-' + k.id"
+            [attr.tabindex]="consultingId() === k.id ? 0 : -1"
+            (click)="selectConsulting(k.id)"
             (keydown)="onConsultingKeydown($event, i)"
           >
             <span class="ctab__num" aria-hidden="true">0{{ i + 1 }}</span>
             <span class="ctab__body">
-              <strong>{{ c.client }}</strong>
-              <small>{{ c.year }} · {{ c.company }}</small>
+              <strong>{{ k.client }}</strong>
+              <small>{{ k.year }} · {{ k.company }}</small>
             </span>
-            <span class="ctab__metric" aria-hidden="true">{{ c.value }}%</span>
-            @if (consultingId() === c.id) {
-              @for (k of cycleKey(); track k) {
+            <span class="ctab__metric" aria-hidden="true">{{ k.valueText }}%</span>
+            @if (consultingId() === k.id) {
+              @for (key of cycleKey(); track key) {
                 <span class="ctab__progress" aria-hidden="true"></span>
               }
             }
@@ -170,14 +166,14 @@
         </div>
 
         <div class="cons__info">
-          @for (k of [cur.id]; track k) {
+          @for (key of [cur.id]; track key) {
             <div class="cons__swap">
               <span class="cons__metric">{{ cur.metricLabel }}</span>
               <h3 class="cons__client">{{ cur.client }}</h3>
               <p class="cons__role">{{ cur.title }} · {{ cur.company }}</p>
               <p class="cons__desc">{{ cur.description }}</p>
-              <ul class="cons__tags" aria-label="Alcance">
-                @for (tag of cur.tags; track tag) {
+              <ul class="cons__tags" [attr.aria-label]="c().consultingScopeLabel">
+                @for (tag of cur.tags; track $index) {
                   <li>{{ tag }}</li>
                 }
               </ul>

@@ -1,4 +1,4 @@
-import { Component, inject, signal, PLATFORM_ID, HostListener } from '@angular/core';
+import { Component, computed, inject, signal, PLATFORM_ID, HostListener } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import {
   ReactiveFormsModule,
@@ -9,6 +9,7 @@ import {
 import { IntersectionObserverDirective } from '../../directives/intersection-observer.directive';
 import { ContactService, ContactFormData } from '../../services/contact.service';
 import { AnalyticsService } from '../../services/analytics.service';
+import { I18nService } from '../../services/i18n.service';
 import { SectionBackgroundComponent } from '../section-background/section-background.component';
 
 @Component({
@@ -26,25 +27,19 @@ export class ContactSectionComponent {
   submitStatus = signal<'idle' | 'success' | 'error' | 'rate-limited'>('idle');
   private lastSubmitTime = 0;
 
-  readonly motivoOptions = [
-    'Oportunidad laboral',
-    'Proyecto de transformación',
-    'Consultoría',
-    'Inteligencia artificial y automatización',
-    'Colaboración académica',
-    'Conferencia o formación',
-    'Otro',
-  ];
+  private readonly i18n = inject(I18nService);
+  readonly c = computed(() => this.i18n.c().contact);
 
   readonly linkedInUrl = 'https://www.linkedin.com/in/carlos-alberto-figueroa-mart%C3%ADnez-649a462a';
-  readonly whatsappUrl = 'https://wa.me/573005091114?text=' + encodeURIComponent('¡Hola Carlos! He visto tu perfil profesional y me gustaría conversar contigo.');
 
-  get mailtoUrl(): string {
-    const subject = 'Contacto desde la landing profesional de Carlos Figueroa';
-    const body = `Hola Carlos,\n\nMe gustaría conversar contigo sobre:\n\nNombre:\nEmpresa:\nMotivo:\nMensaje:\n\nGracias.`;
-    return `mailto:carlosfigueroa.cf0115@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  get whatsappUrl(): string {
+    return 'https://wa.me/573005091114?text=' + encodeURIComponent(this.c().whatsappText);
   }
 
+  get mailtoUrl(): string {
+    const { mailSubject, mailBody } = this.c();
+    return `mailto:carlosfigueroa.cf0115@gmail.com?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(mailBody)}`;
+  }
   private readonly fb = inject(FormBuilder);
   private readonly contactService = inject(ContactService);
   private readonly analytics = inject(AnalyticsService);
@@ -69,7 +64,7 @@ export class ContactSectionComponent {
     this.analytics.trackDownloadCV();
 
     const link = document.createElement('a');
-    link.href = 'assets/documents/cv-carlos-figueroa.pdf';
+    link.href = this.i18n.cvPath();
     link.download = 'CV-Carlos-Figueroa.pdf';
     link.target = '_blank';
     link.click();

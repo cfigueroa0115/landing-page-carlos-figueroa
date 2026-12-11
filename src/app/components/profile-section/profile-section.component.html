@@ -10,36 +10,30 @@
   <div class="container profile__grid">
     <div class="profile__intro">
       <div class="section-head reveal">
-        <span class="eyebrow">Perfil ejecutivo</span>
-        <h2 id="profile-heading" class="section-heading">
-          Estrategia con ejecución. Tecnología al servicio del negocio.
-        </h2>
+        <span class="eyebrow">{{ c().eyebrow }}</span>
+        <h2 id="profile-heading" class="section-heading">{{ c().heading }}</h2>
       </div>
 
-      <p class="profile__text reveal" style="--i: 1">
-        Dirijo equipos multidisciplinarios, portafolios estratégicos y la transformación de modelos operativos. Convierto desafíos organizacionales en crecimiento, productividad y competitividad.
-      </p>
-      <p class="profile__text reveal" style="--i: 2">
-        Traduzco la estrategia corporativa en resultados medibles: optimizo recursos, desarrollo talento e impulso la rentabilidad con un liderazgo orientado a la innovación y a la generación de valor sostenible.
-      </p>
+      <p class="profile__text reveal" style="--i: 1">{{ c().p1 }}</p>
+      <p class="profile__text reveal" style="--i: 2">{{ c().p2 }}</p>
 
-      <ul class="profile__chips reveal" style="--i: 3" aria-label="Formación">
-        @for (c of credentials; track c) {
-          <li>{{ c }}</li>
+      <ul class="profile__chips reveal" style="--i: 3" [attr.aria-label]="c().credentialsLabel">
+        @for (cred of c().credentials; track cred) {
+          <li>{{ cred }}</li>
         }
       </ul>
     </div>
 
     <div class="profile__cards" role="list">
-      @for (c of competencies; track c.title; let i = $index) {
+      @for (item of competencies(); track item.title; let i = $index) {
         <article class="card reveal" role="listitem" [style.--i]="i + 1">
           <span class="card__icon" aria-hidden="true">
             <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path [attr.d]="c.icon" />
+              <path [attr.d]="item.icon" />
             </svg>
           </span>
-          <h3 class="card__title">{{ c.title }}</h3>
-          <p class="card__text">{{ c.text }}</p>
+          <h3 class="card__title">{{ item.title }}</h3>
+          <p class="card__text">{{ item.text }}</p>
         </article>
       }
     </div>

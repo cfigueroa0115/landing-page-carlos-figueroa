@@ -1,21 +1,19 @@
-<section id="hero" class="hero" aria-label="Presentación">
+<section id="hero" class="hero" [attr.aria-label]="c().ariaSection">
   <app-hero-bg></app-hero-bg>
 
   <div class="hero__container">
     <div class="hero__content">
-      <span class="hero__eyebrow">Estrategia · Transformación · Excelencia operacional</span>
+      <span class="hero__eyebrow">{{ c().eyebrow }}</span>
 
       <h1 class="hero__title">
-        Convierto la estrategia en <span class="hero__title-accent">resultados medibles</span>.
+        {{ c().titleStart }} <span class="hero__title-accent">{{ c().titleAccent }}</span>.
       </h1>
 
-      <p class="hero__text">
-        Soy Carlos Alberto Figueroa Martínez, ingeniero industrial, magíster en Alta Dirección y doctorando en Administración de Empresas. Dirijo transformación empresarial, innovación y automatización inteligente con más de 18 años de trayectoria.
-      </p>
+      <p class="hero__text">{{ c().text }}</p>
 
       <div class="hero__ctas">
         <button type="button" class="hero__btn hero__btn--primary" (click)="scrollToTimeline()">
-          Ver trayectoria
+          {{ c().ctaExperience }}
         </button>
         <button type="button" class="hero__btn hero__btn--secondary" (click)="downloadCV()">
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -23,16 +21,16 @@
             <polyline points="7 10 12 15 17 10"/>
             <line x1="12" y1="15" x2="12" y2="3"/>
           </svg>
-          Descargar CV
+          {{ c().ctaDownload }}
         </button>
         <a class="hero__btn hero__btn--link" href="#contact" (click)="$event.preventDefault(); scrollToContact()">
-          Conversemos <span aria-hidden="true">→</span>
+          {{ c().ctaTalk }} <span aria-hidden="true">→</span>
         </a>
       </div>
 
       <p class="hero__availability">
         <span class="hero__availability-dot" aria-hidden="true"></span>
-        Abierto a posiciones directivas, consultoría y colaboración académica
+        {{ c().availability }}
       </p>
 
       @if (downloadError()) {
@@ -41,14 +39,14 @@
     </div>
 
     <div class="hero__visual">
-      <ul class="hero__facts" aria-label="Datos destacados">
+      <ul class="hero__facts" [attr.aria-label]="c().factsLabel">
         <li class="hero__fact">
-          <strong>Mgtr. Alta Dirección</strong>
-          <span>Doctorando en Administración</span>
+          <strong>{{ c().fact1Title }}</strong>
+          <span>{{ c().fact1Sub }}</span>
         </li>
         <li class="hero__fact">
-          <strong>Bogotá D.C.</strong>
-          <span>Colombia</span>
+          <strong>{{ c().fact2Title }}</strong>
+          <span>{{ c().fact2Sub }}</span>
         </li>
       </ul>
 
@@ -59,7 +57,7 @@
             src="assets/images/profile-photo.webp"
             srcset="assets/images/profile-photo-sm.webp 480w, assets/images/profile-photo.webp 960w"
             sizes="(max-width: 600px) 80vw, 460px"
-            alt="Carlos Alberto Figueroa Martínez, ejecutivo de estrategia y transformación empresarial"
+            [alt]="c().photoAlt"
             width="960"
             height="1200"
             fetchpriority="high"
@@ -68,7 +66,8 @@
       </div>
     </div>
   </div>
-  <ul class="hero__kpis" aria-label="Cifras destacadas">
+
+  <ul class="hero__kpis" [attr.aria-label]="c().kpisLabel">
     <li class="hero__kpi" style="--i: 0">
       <span class="hero__kpi-top">
         <span class="hero__kpi-icon" aria-hidden="true">
@@ -76,7 +75,7 @@
         </span>
         <span class="hero__kpi-value"><span appCountUp [targetValue]="18" [duration]="1400" suffix="+">18+</span></span>
       </span>
-      <span class="hero__kpi-label">años liderando transformación</span>
+      <span class="hero__kpi-label">{{ c().kpi1 }}</span>
     </li>
     <li class="hero__kpi" style="--i: 1">
       <span class="hero__kpi-top">
@@ -85,7 +84,7 @@
         </span>
         <span class="hero__kpi-value"><span appCountUp [targetValue]="95" [duration]="1600" suffix="%">95%</span></span>
       </span>
-      <span class="hero__kpi-label">mejora máxima en eficiencia operativa</span>
+      <span class="hero__kpi-label">{{ c().kpi2 }}</span>
     </li>
     <li class="hero__kpi" style="--i: 2">
       <span class="hero__kpi-top">
@@ -94,7 +93,7 @@
         </span>
         <span class="hero__kpi-value"><span appCountUp [targetValue]="67" [duration]="1600">67</span></span>
       </span>
-      <span class="hero__kpi-label">personas lideradas (25 directos, 42 transversales)</span>
+      <span class="hero__kpi-label">{{ c().kpi3 }}</span>
     </li>
     <li class="hero__kpi" style="--i: 3">
       <span class="hero__kpi-top">
@@ -103,6 +102,7 @@
         </span>
         <span class="hero__kpi-value"><span class="hero__kpi-cur">COP</span> <span appCountUp [targetValue]="610" [duration]="1800" suffix="M">610M</span></span>
       </span>
-      <span class="hero__kpi-label">en beneficios económicos anuales</span>
+      <span class="hero__kpi-label">{{ c().kpi4 }}</span>
     </li>
-  </ul></section>
+  </ul>
+</section>

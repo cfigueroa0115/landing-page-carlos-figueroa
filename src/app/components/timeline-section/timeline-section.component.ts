@@ -3,39 +3,17 @@ import { isPlatformBrowser } from '@angular/common';
 import { ThemeService } from '../../services/theme.service';
 import { IntersectionObserverDirective } from '../../directives/intersection-observer.directive';
 import { AnalyticsService } from '../../services/analytics.service';
+import { I18nService } from '../../services/i18n.service';
 
-interface Role {
-  id: string;
-  company: string;
-  client?: string;
-  period: string;
-  title: string;
-  summary: string;
-  highlights: string[];
-  kpiValue: string;
-  kpiLabel: string;
-  awards?: string[];
-}
-
-interface PastRole {
-  company: string;
-  period: string;
-  title: string;
-}
-
-interface Consulting {
-  id: string;
-  company: string;
-  client: string;
-  year: string;
-  title: string;
-  value: number;
-  metricLabel: string;
-  description: string;
-  tags: string[];
-}
+/** Gauge value per consulting project, by id (language-independent). */
+const CONSULTING_VALUES: Record<string, number> = {
+  defensoria: 40,
+  mintic: 35,
+  invima: 88.5,
+};
 
 const AUTOPLAY_MS = 7000;
+
 @Component({
   standalone: true,
   selector: 'app-timeline-section',
@@ -48,8 +26,13 @@ export class TimelineSectionComponent implements OnDestroy {
   private readonly ngZone = inject(NgZone);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly theme = inject(ThemeService);
+  private readonly i18n = inject(I18nService);
+
+  readonly c = computed(() => this.i18n.c().timeline);
+
   readonly isVisible = signal<boolean>(false);
   readonly consultingVisible = signal<boolean>(false);
+  readonly selectedId = signal<string>('bolivar');
   readonly consultingId = signal<string>('defensoria');
   readonly shown = signal<number>(0);
   readonly cycle = signal<number>(0);
@@ -57,137 +40,24 @@ export class TimelineSectionComponent implements OnDestroy {
   private timer: ReturnType<typeof setInterval> | null = null;
   private rafId: number | null = null;
   private inView = false;
-  readonly selectedId = signal<string>('bolivar');
 
-  readonly roles: Role[] = [
-    {
-      id: 'dixmasoft',
-      company: 'Dixmasoft Technology',
-      client: 'Cliente: Seguros Alfa',
-      period: 'Sep 2026 – Actualidad',
-      title: 'Profesional Especializado de Negocio y Funcional · Canales digitales',
-      summary: 'Lidero la evolución estratégica de la oferta digital en el sector asegurador, con foco en experiencia del cliente, competitividad y rentabilidad.',
-      highlights: [
-        'Defino la visión de producto, las hojas de ruta y la priorización de iniciativas por viabilidad económica e impacto estratégico.',
-        'Identifico oportunidades de crecimiento en productos digitales, bancaseguros y modelos affinity.',
-        'Coordino negocio, tecnología, arquitectura, UX y proveedores con indicadores de desempeño y gestión de riesgos.',
-      ],
-      kpiValue: 'COP 100 M',
-      kpiLabel: 'margen de contribución incremental',
-    },
-    {
-      id: 'bolivar',
-      company: 'Compañía de Seguros Bolívar',
-      period: '2023 – 2026',
-      title: 'Product Owner Senior · Builder Strategist',
-      summary: 'Lideré la transformación empresarial, la modernización de sistemas críticos y la evolución de productos digitales.',
-      highlights: [
-        'Modernicé el sistema corporativo de gestión documental: 95% de mejora en eficiencia operativa.',
-        'Implementé facturación electrónica y autogestión comercial: 80% menos tiempo de procesamiento.',
-        'Impulsé IA aplicada al negocio, automatización inteligente y gestión de portafolios por rentabilidad y escalabilidad.',
-      ],
-      kpiValue: 'COP 610 M',
-      kpiLabel: 'en beneficios económicos anuales',
-      awards: ['Ganador iniciativa Duplicados Cero', 'Ganador Hackathon Kiro AWS'],
-    },
-    {
-      id: 'beneficiar',
-      company: 'Beneficiar Entidad Cooperativa',
-      period: '2019 – 2023',
-      title: 'Director de Organización y Métodos',
-      summary: 'Dirigí la transformación del modelo operativo con reporte directo a Gerencia General, sobre procesos, proyectos y tecnología.',
-      highlights: [
-        'Diseñé el modelo de operaciones inteligentes SmartOps: 90% de incremento en eficiencia operativa.',
-        'Dirigí portafolios estratégicos de transformación, priorizando inversiones y modernización de servicios financieros.',
-        'Impulsé el gobierno de procesos y la gestión del desempeño alineados con los objetivos del negocio.',
-      ],
-      kpiValue: 'COP 218 M',
-      kpiLabel: 'en beneficios económicos anuales',
-    },
-    {
-      id: 'outsourcing',
-      company: 'Outsourcing S.A.',
-      period: '2017 – 2019',
-      title: 'Jefe de Mejoramiento Continuo',
-      summary: 'Lideré el mejoramiento continuo, la automatización empresarial y la planeación de capacidad del modelo de servicios.',
-      highlights: [
-        'Automaticé procesos críticos: 85% de incremento en eficiencia operacional transversal.',
-        'Gestioné un crecimiento del 86% en solicitudes de servicio con modelos de planeación de capacidad.',
-        'Logré 100% de cumplimiento en gestión y cierre de proyectos, con 92,6% de calidad en soluciones entregadas.',
-      ],
-      kpiValue: 'COP 180 M',
-      kpiLabel: 'en beneficios económicos anuales',
-    },
-    {
-      id: 'indra',
-      company: 'Indra - Tecnocom',
-      period: '2013 – 2016',
-      title: 'Jefe de Proyectos TI · Innovación financiera',
-      summary: 'Dirigí proyectos de innovación financiera y desarrollo de productos digitales con equipos multidisciplinarios.',
-      highlights: [
-        'Lideré soluciones fintech: originación de crédito, pagos electrónicos y pagarés desmaterializados, con 98% de satisfacción.',
-        'Alcancé 97,6% de calidad en entregables y 98,3% de eficiencia en gestión, despliegue y cierre.',
-        'Logré 94% de adopción corporativa de las soluciones digitales.',
-      ],
-      kpiValue: 'COP 360 M',
-      kpiLabel: 'por proyecto (célula de seis meses)',
-    },
-  ];
+  readonly roles = computed(() => this.c().roles);
+  readonly selected = computed(() => this.roles().find((r) => r.id === this.selectedId()) ?? this.roles()[0]);
 
-  readonly selected = computed(() => this.roles.find((r) => r.id === this.selectedId()) ?? this.roles[0]);
-
-  readonly pastRoles: PastRole[] = [
-    { company: 'Prodecar Ltda.', period: '2006 – 2010', title: 'Coordinador de Procesos' },
-    { company: 'Círculo de Viajes Universal', period: '2010 – 2012', title: 'Profesional de Organización y Métodos' },
-    { company: 'CAFAM', period: '2012 – 2013', title: 'Coordinador de Procesos y Operaciones' },
-    { company: 'DB-System', period: '2013', title: 'Consultor BPM - PMO' },
-  ];
-
-  readonly consulting: Consulting[] = [
-    {
-      id: 'defensoria',
-      company: 'Management and Quality',
-      client: 'Defensoría del Pueblo',
-      year: '2023',
-      title: 'Consultor de procesos',
-      value: 40,
-      metricLabel: 'Mejora en eficacia operativa',
-      description: 'Rediseño de procesos, análisis de brechas y hoja de ruta para modernizar los servicios al ciudadano.',
-      tags: ['Rediseño de procesos', 'Análisis de brechas', 'Servicio al ciudadano'],
-    },
-    {
-      id: 'mintic',
-      company: 'CEINTE',
-      client: 'Ministerio TIC · Fondo Único TIC',
-      year: '2021',
-      title: 'Especialista en rediseño de procesos',
-      value: 35,
-      metricLabel: 'Incremento en eficiencia del área tecnológica',
-      description: 'Optimización de procesos mediante arquitectura empresarial, interoperabilidad y gestión por procesos.',
-      tags: ['Arquitectura empresarial', 'Interoperabilidad', 'Gestión por procesos'],
-    },
-    {
-      id: 'invima',
-      company: 'Profesional independiente',
-      client: 'INVIMA',
-      year: '2014 – 2016',
-      title: 'Consultor especializado',
-      value: 88.5,
-      metricLabel: 'Tasa de éxito en procesos automatizados',
-      description: 'Reingeniería de procesos organizacionales, automatización y coordinación técnica.',
-      tags: ['Reingeniería', 'Automatización', 'Coordinación técnica'],
-    },
-  ];
-
+  readonly consulting = computed(() =>
+    this.c().consulting.map((x) => {
+      const value = CONSULTING_VALUES[x.id] ?? 0;
+      return { ...x, value, valueText: value.toLocaleString(this.i18n.locale()) };
+    }),
+  );
   readonly currentConsulting = computed(
-    () => this.consulting.find((c) => c.id === this.consultingId()) ?? this.consulting[0],
+    () => this.consulting().find((x) => x.id === this.consultingId()) ?? this.consulting()[0],
   );
-
   readonly shownText = computed(() =>
-    this.shown().toLocaleString('es-CO', { maximumFractionDigits: 1, minimumFractionDigits: 0 }),
+    this.shown().toLocaleString(this.i18n.locale(), { maximumFractionDigits: 1, minimumFractionDigits: 0 }),
   );
-
   readonly cycleKey = computed(() => [this.cycle()]);
+
   onVisibilityChange(visible: boolean): void {
     if (visible && !this.isVisible()) {
       this.isVisible.set(true);
@@ -202,7 +72,7 @@ export class TimelineSectionComponent implements OnDestroy {
   }
 
   onTabKeydown(event: KeyboardEvent, index: number): void {
-    const last = this.roles.length - 1;
+    const last = this.roles().length - 1;
     let next = -1;
     if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = index === last ? 0 : index + 1;
     else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = index === 0 ? last : index - 1;
@@ -211,12 +81,12 @@ export class TimelineSectionComponent implements OnDestroy {
     if (next < 0) return;
 
     event.preventDefault();
-    this.select(this.roles[next].id);
+    this.select(this.roles()[next].id);
     const tabs = (event.currentTarget as HTMLElement).parentElement?.querySelectorAll<HTMLElement>('[role="tab"]');
     tabs?.[next]?.focus();
   }
 
-  // ---- Consultoría: selector dinámico con rotación automática ----
+  // ---- Consulting: dynamic selector with auto-rotation ----
   onConsultingVisible(visible: boolean): void {
     this.inView = visible;
     if (visible) {
@@ -243,13 +113,14 @@ export class TimelineSectionComponent implements OnDestroy {
   }
 
   onConsultingKeydown(event: KeyboardEvent, index: number): void {
-    const last = this.consulting.length - 1;
+    const list = this.consulting();
+    const last = list.length - 1;
     let next = -1;
     if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = index === last ? 0 : index + 1;
     else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = index === 0 ? last : index - 1;
     if (next < 0) return;
     event.preventDefault();
-    this.selectConsulting(this.consulting[next].id);
+    this.selectConsulting(list[next].id);
     const tabs = (event.currentTarget as HTMLElement).parentElement?.querySelectorAll<HTMLElement>('[role="tab"]');
     tabs?.[next]?.focus();
   }
@@ -275,8 +146,9 @@ export class TimelineSectionComponent implements OnDestroy {
     this.ngZone.runOutsideAngular(() => {
       this.timer = setInterval(() => {
         this.ngZone.run(() => {
-          const i = this.consulting.findIndex((c) => c.id === this.consultingId());
-          this.selectConsulting(this.consulting[(i + 1) % this.consulting.length].id, false);
+          const list = this.consulting();
+          const i = list.findIndex((x) => x.id === this.consultingId());
+          this.selectConsulting(list[(i + 1) % list.length].id, false);
         });
       }, AUTOPLAY_MS);
     });

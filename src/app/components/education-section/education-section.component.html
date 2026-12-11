@@ -9,15 +9,13 @@
 >
   <div class="container">
     <div class="section-head reveal">
-      <span class="eyebrow">Formación y academia</span>
-      <h2 id="education-heading" class="section-heading">Aprendizaje continuo y vocación docente</h2>
-      <p class="section-lead">
-        Integro la experiencia corporativa con la formación aplicada en operaciones, proyectos, finanzas, productividad, transformación digital e innovación.
-      </p>
+      <span class="eyebrow">{{ c().eyebrow }}</span>
+      <h2 id="education-heading" class="section-heading">{{ c().heading }}</h2>
+      <p class="section-lead">{{ c().lead }}</p>
     </div>
 
     <div class="degrees" role="list">
-      @for (d of degrees; track d.title; let i = $index) {
+      @for (d of c().degrees; track $index; let i = $index) {
         <article class="degree reveal" role="listitem" [style.--i]="i">
           <span class="degree__level">{{ d.level }}</span>
           <h3 class="degree__title">{{ d.title }}</h3>
@@ -32,14 +30,14 @@
 
     <div class="duo">
       <div class="panel reveal" style="--i: 2">
-        <h3 class="panel__title">Certificaciones y formación ejecutiva</h3>
+        <h3 class="panel__title">{{ c().certsTitle }}</h3>
         <ul class="certs">
-          @for (c of certs; track c.year + c.issuer) {
+          @for (ct of c().certs; track $index) {
             <li>
-              <span class="certs__year">{{ c.year }}</span>
+              <span class="certs__year">{{ ct.year }}</span>
               <div>
-                <p>{{ c.text }}</p>
-                <small>{{ c.issuer }}</small>
+                <p>{{ ct.text }}</p>
+                <small>{{ ct.issuer }}</small>
               </div>
             </li>
           }
@@ -47,12 +45,10 @@
       </div>
 
       <div class="panel panel--dark reveal" style="--i: 3">
-        <h3 class="panel__title">Experiencia académica universitaria</h3>
-        <p class="panel__text">
-          Profesor de Ingeniería Industrial, orientado al desarrollo del talento, el pensamiento estratégico y la toma de decisiones empresariales.
-        </p>
+        <h3 class="panel__title">{{ c().teachingTitle }}</h3>
+        <p class="panel__text">{{ c().teachingText }}</p>
         <ul class="teach">
-          @for (t of teaching; track t.institution) {
+          @for (t of c().teaching; track $index) {
             <li>
               <strong>{{ t.institution }}</strong>
               <span>{{ t.role }}</span>

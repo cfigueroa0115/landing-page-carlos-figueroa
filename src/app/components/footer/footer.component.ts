@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
+import { I18nService } from '../../services/i18n.service';
 
 @Component({
   selector: 'app-footer',
@@ -9,10 +10,10 @@ import { Component } from '@angular/core';
       <div class="footer__container">
         <div class="footer__left">
           <p class="footer__copyright">
-            &copy; {{ currentYear }} Carlos Alberto Figueroa Martínez. Todos los derechos reservados.
+            &copy; {{ currentYear }} Carlos Alberto Figueroa Martínez. {{ c().rights }}
           </p>
           <p class="footer__tagline">
-            Estrategia · Procesos · Tecnología · Resultados
+            {{ c().tagline }}
           </p>
         </div>
 
@@ -21,7 +22,7 @@ import { Component } from '@angular/core';
             href="https://www.linkedin.com/in/carlos-alberto-figueroa-mart%C3%ADnez-649a462a"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Perfil de LinkedIn"
+            [attr.aria-label]="c().ariaLinkedin"
             class="footer__link"
           >
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -33,7 +34,7 @@ import { Component } from '@angular/core';
           </a>
           <a
             href="mailto:carlosfigueroa.cf0115&#64;gmail.com"
-            aria-label="Enviar correo electrónico"
+            [attr.aria-label]="c().ariaEmail"
             class="footer__link"
           >
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -121,5 +122,8 @@ import { Component } from '@angular/core';
   `],
 })
 export class FooterComponent {
+  private readonly i18n = inject(I18nService);
+  readonly c = computed(() => this.i18n.c().footer);
+
   readonly currentYear = new Date().getFullYear();
 }

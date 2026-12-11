@@ -1,12 +1,10 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { IntersectionObserverDirective } from '../../directives/intersection-observer.directive';
 import { AnalyticsService } from '../../services/analytics.service';
+import { I18nService } from '../../services/i18n.service';
 
-interface SkillGroup {
-  title: string;
-  description: string;
-  items: string[];
-}
+/** Language proficiency bar values, in the same order as the content. */
+const LANGUAGE_VALUES = [100, 75];
 
 @Component({
   standalone: true,
@@ -17,25 +15,11 @@ interface SkillGroup {
 })
 export class SkillsSectionComponent {
   private readonly analytics = inject(AnalyticsService);
+  private readonly i18n = inject(I18nService);
   readonly isVisible = signal<boolean>(false);
 
-  readonly groups: SkillGroup[] = [
-    {
-      title: 'Gestión empresarial y metodologías',
-      description: 'Marcos para planear, ejecutar y mejorar con disciplina.',
-      items: ['PMBOK', 'PMO', 'BPMN 2.0', 'Lean Six Sigma', 'Scrum', 'Kanban', 'Gestión de KPI', 'Gestión del cambio'],
-    },
-    {
-      title: 'Tecnología, analítica e innovación',
-      description: 'Herramientas para automatizar, medir y decidir con datos.',
-      items: ['IA generativa (GenAI)', 'Automatización inteligente', 'Business Intelligence (BI)', 'Jira', 'Azure DevOps', 'Arquitectura empresarial'],
-    },
-  ];
-
-  readonly languages = [
-    { name: 'Español', level: 'Nativo', value: 100 },
-    { name: 'Inglés', level: 'B2 · Intermedio alto', value: 75 },
-  ];
+  readonly c = computed(() => this.i18n.c().skills);
+  readonly languages = computed(() => this.c().languages.map((l, i) => ({ ...l, value: LANGUAGE_VALUES[i] })));
 
   onVisibilityChange(visible: boolean): void {
     if (visible && !this.isVisible()) {

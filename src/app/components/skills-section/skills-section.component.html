@@ -9,17 +9,17 @@
 >
   <div class="container">
     <div class="section-head reveal">
-      <span class="eyebrow">Conocimientos especializados</span>
-      <h2 id="skills-heading" class="section-heading">Metodología rigurosa, tecnología aplicada</h2>
+      <span class="eyebrow">{{ c().eyebrow }}</span>
+      <h2 id="skills-heading" class="section-heading">{{ c().heading }}</h2>
     </div>
 
     <div class="skills__grid">
-      @for (g of groups; track g.title; let i = $index) {
+      @for (g of c().groups; track $index; let i = $index) {
         <article class="group reveal" [style.--i]="i + 1">
           <h3 class="group__title">{{ g.title }}</h3>
           <p class="group__text">{{ g.description }}</p>
           <ul class="group__chips">
-            @for (item of g.items; track item) {
+            @for (item of g.items; track $index) {
               <li>{{ item }}</li>
             }
           </ul>
@@ -27,9 +27,9 @@
       }
 
       <article class="group group--lang reveal" style="--i: 3">
-        <h3 class="group__title">Idiomas</h3>
+        <h3 class="group__title">{{ c().languagesTitle }}</h3>
         <ul class="langs">
-          @for (l of languages; track l.name) {
+          @for (l of languages(); track $index) {
             <li class="lang" [style.--v]="l.value / 100">
               <div class="lang__row">
                 <strong>{{ l.name }}</strong>

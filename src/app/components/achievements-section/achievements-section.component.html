@@ -9,17 +9,13 @@
 >
   <div class="container">
     <div class="section-head reveal">
-      <span class="eyebrow eyebrow--light">Resultados e impacto</span>
-      <h2 id="achievements-heading" class="section-heading section-heading--light">
-        Transformación respaldada por cifras
-      </h2>
-      <p class="section-lead section-lead--light">
-        Mejoras operativas y beneficios económicos verificables en cada organización que he liderado.
-      </p>
+      <span class="eyebrow eyebrow--light">{{ c().eyebrow }}</span>
+      <h2 id="achievements-heading" class="section-heading section-heading--light">{{ c().heading }}</h2>
+      <p class="section-lead section-lead--light">{{ c().lead }}</p>
     </div>
 
-    <div class="metrics" role="list" aria-label="Resultados de gestión">
-      @for (m of metrics; track m.title + m.company; let i = $index) {
+    <div class="metrics" role="list" [attr.aria-label]="c().metricsLabel">
+      @for (m of metrics(); track $index; let i = $index) {
         <article class="metric reveal" role="listitem" [style.--i]="i" [style.--p]="m.value / 100">
           <div class="metric__ring">
             <svg viewBox="0 0 100 100" aria-hidden="true">
@@ -39,11 +35,11 @@
 
     <div class="value reveal" style="--i: 3">
       <div class="value__lead">
-        <h3 class="value__title">Valor económico generado</h3>
-        <p class="value__sub">Optimización de recursos, capacidad operacional y reducción de costos.</p>
+        <h3 class="value__title">{{ c().valueTitle }}</h3>
+        <p class="value__sub">{{ c().valueSub }}</p>
       </div>
       <ul class="value__list">
-        @for (b of benefits; track b.company) {
+        @for (b of c().benefits; track $index) {
           <li class="value__item">
             <strong>{{ b.amount }}</strong>
             <span>{{ b.label }}</span>

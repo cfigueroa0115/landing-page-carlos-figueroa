@@ -2,7 +2,7 @@
   class="navbar"
   [class.navbar--scrolled]="isScrolled()"
   role="navigation"
-  aria-label="Navegación principal"
+  [attr.aria-label]="c().ariaMain"
 >
   <div class="navbar__container">
     <!-- Logo -->
@@ -10,7 +10,7 @@
       class="navbar__logo"
       href="#hero"
       (click)="$event.preventDefault(); navigateToSection('hero')"
-      aria-label="Ir al inicio"
+      [attr.aria-label]="c().ariaHome"
     >
       <svg class="navbar__logo-icon" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 48 48" fill="none" aria-hidden="true">
         <!-- CF Monogram — Premium Executive v2 -->
@@ -41,13 +41,13 @@
 
     <!-- Desktop Navigation Links -->
     <ul class="navbar__links" role="list">
-      @for (link of navLinks; track link.sectionId) {
+      @for (link of c().links; track link.id) {
         <li>
           <a
             class="navbar__link"
-            [class.navbar__link--active]="activeSection() === link.sectionId"
-            [href]="'#' + link.sectionId"
-            (click)="$event.preventDefault(); navigateToSection(link.sectionId)"
+            [class.navbar__link--active]="activeSection() === link.id"
+            [href]="'#' + link.id"
+            (click)="$event.preventDefault(); navigateToSection(link.id)"
           >
             {{ link.label }}
           </a>
@@ -55,15 +55,36 @@
       }
     </ul>
 
-    <!-- Desktop CTA -->
+    <!-- Desktop CTA + language -->
     <div class="navbar__ctas">
+      <div class="lang-switch" role="group" [attr.aria-label]="c().languageLabel">
+        <button
+          type="button"
+          class="lang-switch__btn"
+          [class.lang-switch__btn--active]="lang() === 'es'"
+          [attr.aria-pressed]="lang() === 'es'"
+          (click)="setLanguage('es')"
+          lang="es"
+          title="Español"
+        >ES</button>
+        <button
+          type="button"
+          class="lang-switch__btn"
+          [class.lang-switch__btn--active]="lang() === 'en'"
+          [attr.aria-pressed]="lang() === 'en'"
+          (click)="setLanguage('en')"
+          lang="en"
+          title="English"
+        >EN</button>
+      </div>
+
       <button
         type="button"
         class="navbar__download-btn"
         (click)="downloadCV()"
-        aria-label="Descargar currículum en formato PDF"
+        [attr.aria-label]="c().ariaDownloadCv"
       >
-        Descargar CV
+        {{ c().downloadCv }}
       </button>
     </div>
 
@@ -74,7 +95,7 @@
       (click)="toggleMobileMenu()"
       [attr.aria-expanded]="isMobileMenuOpen()"
       aria-controls="mobile-menu"
-      aria-label="Abrir menú de navegación"
+      [attr.aria-label]="c().ariaOpenMenu"
     >
       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
     </button>
@@ -88,26 +109,26 @@
     id="mobile-menu"
     role="dialog"
     aria-modal="true"
-    aria-label="Menú de navegación móvil"
+    [attr.aria-label]="c().ariaMobileMenu"
   >
     <div class="mobile-nav-content">
       <button
         class="mobile-nav-content__close"
         type="button"
         (click)="closeMobileMenu()"
-        aria-label="Cerrar menú de navegación"
+        [attr.aria-label]="c().ariaCloseMenu"
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
       </button>
 
       <ul class="mobile-nav-content__links" role="list">
-        @for (link of navLinks; track link.sectionId) {
+        @for (link of c().links; track link.id) {
           <li>
             <a
               class="mobile-nav-content__link"
-              [class.mobile-nav-content__link--active]="activeSection() === link.sectionId"
-              [href]="'#' + link.sectionId"
-              (click)="$event.preventDefault(); navigateToSection(link.sectionId)"
+              [class.mobile-nav-content__link--active]="activeSection() === link.id"
+              [href]="'#' + link.id"
+              (click)="$event.preventDefault(); navigateToSection(link.id)"
             >
               {{ link.label }}
             </a>
@@ -115,13 +136,32 @@
         }
       </ul>
 
+      <div class="lang-switch lang-switch--mobile" role="group" [attr.aria-label]="c().languageLabel">
+        <button
+          type="button"
+          class="lang-switch__btn"
+          [class.lang-switch__btn--active]="lang() === 'es'"
+          [attr.aria-pressed]="lang() === 'es'"
+          (click)="setLanguage('es')"
+          lang="es"
+        >Español</button>
+        <button
+          type="button"
+          class="lang-switch__btn"
+          [class.lang-switch__btn--active]="lang() === 'en'"
+          [attr.aria-pressed]="lang() === 'en'"
+          (click)="setLanguage('en')"
+          lang="en"
+        >English</button>
+      </div>
+
       <button
         type="button"
         class="mobile-nav-content__download"
         (click)="downloadCV(); closeMobileMenu()"
-        aria-label="Descargar currículum"
+        [attr.aria-label]="c().ariaDownloadCv"
       >
-        Descargar CV
+        {{ c().downloadCv }}
       </button>
     </div>
   </div>

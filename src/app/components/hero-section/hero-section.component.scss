@@ -239,8 +239,10 @@
     list-style: none;
     display: flex;
     flex-direction: row;
+    flex-wrap: wrap;
     justify-content: center;
-    gap: $space-5;
+    gap: $space-4 $space-5;
+    max-width: 100%;
     order: 2;
 
     @media (min-width: $bp-desktop) {
@@ -248,7 +250,7 @@
       flex-direction: column;
       justify-content: flex-end;
       gap: $space-6;
-      width: 168px;
+      width: 196px;
       padding-bottom: $space-6;
     }
   }

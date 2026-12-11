@@ -1,7 +1,8 @@
-import { Component, inject, signal, PLATFORM_ID } from '@angular/core';
+import { Component, computed, inject, signal, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { ScrollService } from '../../services/scroll.service';
 import { AnalyticsService } from '../../services/analytics.service';
+import { I18nService } from '../../services/i18n.service';
 import { HeroBgComponent } from '../hero-bg/hero-bg.component';
 import { CountUpDirective } from '../../directives/count-up.directive';
 
@@ -17,6 +18,9 @@ export class HeroSectionComponent {
   private readonly scrollService = inject(ScrollService);
   private readonly analytics = inject(AnalyticsService);
 
+  private readonly i18n = inject(I18nService);
+  readonly c = computed(() => this.i18n.c().hero);
+
   downloadError = signal<string>('');
 
   downloadCV(): void {
@@ -26,7 +30,7 @@ export class HeroSectionComponent {
     if (!isPlatformBrowser(this.platformId)) return;
 
     const link = document.createElement('a');
-    link.href = 'assets/documents/cv-carlos-figueroa.pdf';
+    link.href = this.i18n.cvPath();
     link.download = 'CV-Carlos-Figueroa.pdf';
     link.target = '_blank';
 
@@ -35,11 +39,11 @@ export class HeroSectionComponent {
         if (response.ok) {
           link.click();
         } else {
-          this.downloadError.set('El archivo no está disponible en este momento. Intente más tarde.');
+          this.downloadError.set(this.c().errUnavailable);
         }
       })
       .catch(() => {
-        this.downloadError.set('No se pudo descargar el archivo. Verifique su conexión e intente nuevamente.');
+        this.downloadError.set(this.c().errNetwork);
       });
   }
 

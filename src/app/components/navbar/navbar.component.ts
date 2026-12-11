@@ -10,11 +10,8 @@ import {
 import { isPlatformBrowser } from '@angular/common';
 import { ScrollService } from '../../services/scroll.service';
 import { AnalyticsService } from '../../services/analytics.service';
-
-interface NavLink {
-  label: string;
-  sectionId: string;
-}
+import { I18nService } from '../../services/i18n.service';
+import { Lang } from '../../i18n/content';
 
 @Component({
   standalone: true,
@@ -27,20 +24,14 @@ export class NavbarComponent implements OnInit, OnDestroy {
   private readonly scrollService = inject(ScrollService);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly analytics = inject(AnalyticsService);
+  private readonly i18n = inject(I18nService);
 
   isScrolled = computed(() => this.scrollService.scrollPosition() > 50);
   isMobileMenuOpen = signal<boolean>(false);
   activeSection = computed(() => this.scrollService.activeSection());
 
-  readonly navLinks: NavLink[] = [
-    { label: 'Inicio', sectionId: 'hero' },
-    { label: 'Perfil', sectionId: 'profile' },
-    { label: 'Impacto', sectionId: 'achievements' },
-    { label: 'Trayectoria', sectionId: 'timeline' },
-    { label: 'Capacidades', sectionId: 'skills' },
-    { label: 'Formación', sectionId: 'education' },
-    { label: 'Contacto', sectionId: 'contact' },
-  ];
+  readonly c = computed(() => this.i18n.c().nav);
+  readonly lang = this.i18n.lang;
 
   private outsideClickListener: ((event: MouseEvent) => void) | null = null;
 
@@ -80,11 +71,17 @@ export class NavbarComponent implements OnInit, OnDestroy {
     this.closeMobileMenu();
   }
 
+  setLanguage(lang: Lang): void {
+    if (lang === this.i18n.lang()) return;
+    this.i18n.setLang(lang);
+    this.analytics.trackClick('lang_' + lang);
+  }
+
   downloadCV(): void {
     this.analytics.trackDownloadCV();
     if (isPlatformBrowser(this.platformId)) {
       const link = document.createElement('a');
-      link.href = 'assets/documents/cv-carlos-figueroa.pdf';
+      link.href = this.i18n.cvPath();
       link.download = 'CV-Carlos-Figueroa.pdf';
       link.target = '_blank';
       link.click();

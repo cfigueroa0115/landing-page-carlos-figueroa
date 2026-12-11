@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, afterNextRender, computed, inject } from '@angular/core';
 import { NavbarComponent } from './components/navbar/navbar.component';
 import { HeroSectionComponent } from './components/hero-section/hero-section.component';
 import { ProfileSectionComponent } from './components/profile-section/profile-section.component';
@@ -11,6 +11,7 @@ import { FooterComponent } from './components/footer/footer.component';
 import { ScrollProgressBarComponent } from './components/scroll-progress-bar/scroll-progress-bar.component';
 import { AdminPanelComponent } from './components/admin-panel/admin-panel.component';
 import { AnalyticsService } from './services/analytics.service';
+import { I18nService } from './services/i18n.service';
 
 @Component({
   selector: 'app-root',
@@ -33,4 +34,11 @@ import { AnalyticsService } from './services/analytics.service';
 })
 export class App {
   private readonly analytics = inject(AnalyticsService);
+  private readonly i18n = inject(I18nService);
+  readonly c = computed(() => this.i18n.c().nav);
+
+  constructor() {
+    // Apply the visitor's language right after hydration (SSR output is Spanish).
+    afterNextRender(() => this.i18n.init());
+  }
 }
